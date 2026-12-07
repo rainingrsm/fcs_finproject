@@ -1,3 +1,5 @@
+import numpy as np
+
 def sum_by_city(rows):
     totals = {}
     for row in rows:
@@ -19,6 +21,21 @@ def average_temperature_range(rows):
     ranges = [row["temp_max"] - row["temp_min"] for row in rows]
     return sum(ranges) / len(ranges)
 
+def numpy_results(rows):
+    precipitation = np.array([row["precipitation"] for row in rows])
+    temperatures = np.array([(row["temp_min"], row["temp_max"]) for row in rows])
+    average = precipitation.mean()
+    above_mean = precipitation[precipitation > average]
+    return [
+        "NumPy",
+        f"Форма массива осадков: {precipitation.shape}",
+        f"Среднее: {average:.2f} мм",
+        f"Максимум: {precipitation.max():.1f} мм",
+        f"Наблюдений выше среднего: {above_mean.size}",
+        f"Форма таблицы температур: {temperatures.shape}",
+        f"Первые три строки (минимум, максимум), °C:\n{temperatures[:3, :2]}",
+    ]
+
 def format_results(rows, by_city, by_month):
     cities = sorted(by_city, key=by_city.get, reverse=True)
     leader, second = cities
@@ -38,4 +55,6 @@ def format_results(rows, by_city, by_month):
     for month in sorted(by_month):
         totals = by_month[month]
         lines.append(f"{month} | {totals.get(leader, 0):.1f} | {totals.get(second, 0):.1f}")
+    lines.append("")
+    lines.extend(numpy_results(rows))
     return "\n".join(lines) + "\n"
