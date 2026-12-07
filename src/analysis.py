@@ -1,4 +1,5 @@
 import numpy as np
+from load_data import ROOT, load_data
 
 def sum_by_city(rows):
     totals = {}
@@ -58,3 +59,16 @@ def format_results(rows, by_city, by_month):
     lines.append("")
     lines.extend(numpy_results(rows))
     return "\n".join(lines) + "\n"
+
+def main():
+    rows = load_data()
+    by_city = sum_by_city(rows)
+    by_month = sum_by_month(rows)
+    output = format_results(rows, by_city, by_month)
+    results = ROOT / "results"
+    with open(results / "answers.txt", "w", encoding="utf-8") as file:
+        file.write(output)
+    print(output)
+
+if __name__ == "__main__":
+    main()
